@@ -217,8 +217,7 @@ const Shell = {
           <a href="index.html#lookbook" class="side-link">Lookbook 26</a>
           <a href="favoritos.html" class="side-link">Favoritos</a>
           <a href="carrinho.html" class="side-link">Carrinho</a>
-          <a href="https://wa.me/${SITE.whatsapp}" class="side-link" target="_blank" rel="noopener">Contato (WhatsApp)</a>
-          <a href="https://www.instagram.com/${SITE.instagram}" class="side-link" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://wa.me/${SITE.whatsapp}" class="side-link" target="_blank" rel="noopener">Contato</a>
         </nav>
       </aside>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
