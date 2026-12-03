@@ -1,0 +1,68 @@
+// Página do carrinho
+Shell.mount();
+
+(function () {
+  const layout = document.getElementById('cartLayout');
+  const list = document.getElementById('cartList');
+  const empty = document.getElementById('empty');
+  const subtotal = document.getElementById('subtotal');
+  const totalItems = document.getElementById('cartTotalItems');
+
+  function render() {
+    const lines = Cart.get();
+    totalItems.textContent = lines.length ? `(${Cart.count()})` : '';
+    layout.hidden = lines.length === 0;
+    empty.hidden = lines.length > 0;
+    layout.setAttribute('aria-busy', 'false');
+    subtotal.textContent = Fmt.brl(Cart.subtotal());
+
+    list.innerHTML = lines.map((l) => {
+      const p = Catalog.get(l.id), max = Catalog.stock(p, l.size), key = `${l.id}|${l.size}`;
+      return `
+      <li class="cart-item" data-key="${key}">
+        <a class="ci-img" href="${Catalog.url(p)}" tabindex="-1" aria-hidden="true"><img src="${p.images[0].thumb}" alt=""></a>
+        <div class="ci-info">
+          <a class="ci-name" href="${Catalog.url(p)}">${p.name}</a>
+          <p class="ci-meta">Tamanho ${l.size} · ${Fmt.brl(p.price)}</p>
+          <div class="qty" role="group" aria-label="Quantidade de ${p.name}, tamanho ${l.size}">
+            <button type="button" data-act="dec" aria-label="Diminuir quantidade" ${l.qty <= 1 ? 'disabled' : ''}>−</button>
+            <output aria-live="polite" aria-label="Quantidade">${l.qty}</output>
+            <button type="button" data-act="inc" aria-label="Aumentar quantidade" ${l.qty >= max ? 'disabled' : ''}>+</button>
+          </div>
+          ${l.qty >= max ? `<p class="ci-note">Máximo disponível em estoque.</p>` : ''}
+        </div>
+        <div class="ci-side">
+          <strong class="ci-total">${Fmt.brl(p.price * l.qty)}</strong>
+          <button type="button" class="ci-remove" data-act="rm" aria-label="Remover ${p.name}, tamanho ${l.size}, do carrinho">Remover</button>
+        </div>
+      </li>`;
+    }).join('');
+  }
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const item = btn.closest('.cart-item');
+    const [id, size] = item.dataset.key.split('|');
+    const line = Cart.get().find((l) => l.id === id && l.size === size); if (!line) return;
+    const p = Catalog.get(id);
+    const act = btn.dataset.act;
+
+    if (act === 'rm') {
+      const removed = Cart.remove(id, size);
+      Toast.show(`${p.name} (${size}) removida do carrinho.`, { action: { label: 'Desfazer', run: () => Cart.restore(removed) }, duration: 6000 });
+      document.getElementById('main').focus();
+      return;
+    }
+    const r = Cart.setQty(id, size, line.qty + (act === 'inc' ? 1 : -1));
+    if (!r.ok && r.message) Toast.show(r.message, { error: true });
+    // devolve o foco ao mesmo botão depois de redesenhar
+    const again = list.querySelector(`.cart-item[data-key="${item.dataset.key}"] [data-act="${act}"]`);
+    (again && !again.disabled ? again : list.querySelector(`.cart-item[data-key="${item.dataset.key}"] .qty output`))?.focus?.();
+  });
+
+  document.getElementById('checkout').addEventListener('click', () =>
+    Toast.show('Finalização da compra em breve.'));
+
+  Store.onChange(render);
+  render();
+})();

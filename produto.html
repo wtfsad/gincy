@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peça · GINCY 26©</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-inner">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header id="header-slot"></header>
+
+<main id="main" tabindex="-1">
+  <!-- carregando -->
+  <div class="pdp pdp-loading" id="loading" role="status" aria-live="polite">
+    <span class="sr-only">Carregando peça…</span>
+    <div class="skeleton-card tall"></div>
+    <div class="skeleton-lines"><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- produto inexistente -->
+  <section class="empty-state" id="notfound" hidden>
+    <h1>Peça não encontrada</h1>
+    <p>Não encontramos essa peça. O link pode estar incorreto ou ela saiu do lookbook.</p>
+    <a class="cta dark" href="index.html#lookbook">Ver o lookbook</a>
+  </section>
+
+  <!-- produto -->
+  <article class="pdp" id="pdp" hidden></article>
+
+  <section class="more" id="more" hidden aria-labelledby="moreTitle">
+    <h2 class="section-title" id="moreTitle">Mais do lookbook</h2>
+    <div class="grid" id="moreGrid"></div>
+  </section>
+</main>
+
+<footer class="footer"><span>GINCY © 2026</span></footer>
+
+<!-- Guia de medidas -->
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dlg-head">
+    <h2 id="guideTitle">Guia de medidas</h2>
+    <button type="button" class="icon-btn dlg-close" id="guideClose" aria-label="Fechar guia de medidas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <div id="guideBody"></div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="produto.js"></script>
+</body>
+</html>

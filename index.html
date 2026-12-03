@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GINCY 26©</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#lookbook">Ir para o lookbook</a>
+
+<!-- Hero -->
+<section class="hero" aria-label="Destaques">
+  <div class="track" id="track" aria-hidden="true">
+    <div class="slide" style="background-image:url('assets/paisagem1.png')"></div>
+    <div class="slide" style="background-image:url('assets/paisagem2.png')"></div>
+    <div class="slide" style="background-image:url('assets/paisagem3.png')"></div>
+    <div class="slide" style="background-image:url('assets/paisagem1.png')"></div>
+  </div>
+  <div class="shade"></div>
+
+  <header id="header-slot" data-variant="hero"></header>
+
+  <div class="hero-content">
+    <h1>GINCY 26©</h1>
+    <button type="button" class="cta" id="shopNow">Compre já</button>
+  </div>
+  <button type="button" class="arrow" id="nextSlide" aria-label="Próxima imagem">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>
+  </button>
+  <div class="dots" id="dots">
+    <button type="button" aria-label="Imagem 1"></button><button type="button" aria-label="Imagem 2"></button><button type="button" aria-label="Imagem 3"></button>
+  </div>
+</section>
+
+<!-- Lookbook -->
+<main class="lookbook" id="lookbook" tabindex="-1">
+  <h2 class="section-title">Lookbook <span>26</span></h2>
+  <div class="grid" id="grid" aria-busy="true">
+    <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+  </div>
+  <noscript><p class="empty">Ative o JavaScript para ver as peças.</p></noscript>
+</main>
+
+<footer class="footer"><span>GINCY © 2026</span></footer>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

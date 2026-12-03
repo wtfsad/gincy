@@ -1,0 +1,9 @@
+# Fora do repositório
+backups/
+gincy-site.zip
+.claude/
+
+# Imagens originais da raiz (o site usa as cópias otimizadas em assets/)
+/*.png
+/*.jpg
+/*.jpeg
