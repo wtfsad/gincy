@@ -17,4 +17,11 @@
    Estes valores são públicos por design (não são senhas). A segurança
    vem das regras do Firebase e da lista de "domínios autorizados".
    ===================================================================== */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCweo9AIZKt2sic7J5fgpXxGKrszG2RUtA",
+  authDomain: "gincy-dd8e5.firebaseapp.com",
+  projectId: "gincy-dd8e5",
+  storageBucket: "gincy-dd8e5.firebasestorage.app",
+  messagingSenderId: "1080604407739",
+  appId: "1:1080604407739:web:f15ab7f5b83783b5d3b69e"
+};
