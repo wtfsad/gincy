@@ -29,7 +29,7 @@ Shell.mount();
             <output aria-live="polite" aria-label="Quantidade">${l.qty}</output>
             <button type="button" data-act="inc" aria-label="Aumentar quantidade" ${l.qty >= max ? 'disabled' : ''}>+</button>
           </div>
-          ${l.qty >= max ? `<p class="ci-note">Máximo disponível em estoque.</p>` : ''}
+          ${l.qty >= max ? `<p class="ci-note">Máximo por pedido.</p>` : ''}
         </div>
         <div class="ci-side">
           <strong class="ci-total">${Fmt.brl(p.price * l.qty)}</strong>

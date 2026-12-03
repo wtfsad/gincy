@@ -37,6 +37,9 @@ async function loadOrders(user) { return []; }
   $('#accHello').textContent = 'Olá, ' + ((user.displayName || user.email || '').split(' ')[0]) + '.';
   show('#account');
 
+  // link do painel de estoque, só para quem é admin (checa em segundo plano)
+  GincyAuth.isAdmin(user).then((ok) => { $('#adminLink').hidden = !ok; });
+
   // ----- abas (#pedidos / #perfil)
   function tab() {
     const t = location.hash === '#perfil' ? 'perfil' : 'pedidos';

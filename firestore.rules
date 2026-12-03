@@ -1,0 +1,43 @@
+// Regras de segurança do banco (Firestore) — copie TUDO para:
+// Firebase Console > Firestore Database > Regras > Publicar.
+//
+// Coleções:
+//   availability/<peça>  disponível/esgotado por tamanho (sim/não). Qualquer pessoa LÊ, só admin ESCREVE.
+//   stock/<peça>         quantidades reais. Só admin lê e escreve (o cliente nunca vê).
+//   admins/<e-mail>      quem pode usar o painel. O ID do documento é o e-mail em minúsculas.
+//
+// Para ser admin é preciso estar logado, com e-mail confirmado (login do Google já vem confirmado)
+// e ter um documento em admins/ com o próprio e-mail.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    match /availability/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /stock/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /admins/{email} {
+      allow get: if (signedIn() && request.auth.token.email.lower() == email) || isAdmin();
+      allow list, create, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // todo o resto fica fechado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

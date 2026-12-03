@@ -9,6 +9,7 @@ Shell.mount();
     grid.setAttribute('aria-busy', 'false');
   };
   render();
+  Catalog.ready.then(render);   // mostra "Esgotado" assim que a disponibilidade chega
   // só re-renderiza quando mudar algo que afeta o card (outra aba, por exemplo)
   window.addEventListener('storage', render);
 })();

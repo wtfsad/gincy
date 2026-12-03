@@ -1,11 +1,12 @@
 // Página de produto: produto.html?p=<id>
 Shell.mount();
 
-(function () {
+(async function () {
   const $ = (s) => document.querySelector(s);
   const loading = $('#loading'), notfound = $('#notfound'), pdp = $('#pdp');
   const p = Catalog.get(new URLSearchParams(location.search).get('p'));
 
+  await Catalog.ready;           // espera a disponibilidade dos tamanhos (no máximo ~6s)
   loading.hidden = true;
   if (!p) {
     document.title = 'Peça não encontrada · GINCY 26©';
@@ -17,6 +18,7 @@ Shell.mount();
 
   const status = Catalog.status(p);              // 'ok' | 'soldout' | 'unknown'
   const sizes = Catalog.sizes(p);
+  const canBuy = SITE.shopOpen && status === 'ok';
   const n = p.images.length;
 
   /* ------------------------- estrutura ------------------------- */
@@ -62,14 +64,14 @@ Shell.mount();
         <form id="buyForm" novalidate>
           <fieldset class="sizes" id="sizesBox" ${status === 'ok' ? '' : 'disabled'}>
             <legend>Tamanho</legend>
-            ${sizes.length ? `
             <div class="size-grid">
               ${sizes.map(([s, qty]) => `
                 <span class="size-opt">
                   <input type="radio" name="size" id="size-${s}" value="${s}" ${qty > 0 ? '' : 'disabled'}>
                   <label for="size-${s}">${s}${qty > 0 ? '' : '<span class="sr-only"> (indisponível)</span>'}</label>
                 </span>`).join('')}
-            </div>` : `<p class="missing">Tamanhos e estoque em atualização. Em breve você poderá escolher aqui.</p>`}
+            </div>
+            ${status === 'unknown' ? `<p class="missing small">Disponibilidade dos tamanhos em atualização.</p>` : ''}
           </fieldset>
           <p class="size-msg" id="sizeMsg" role="alert"></p>
 
@@ -79,8 +81,8 @@ Shell.mount();
           </button>
 
           <div class="buy-row">
-            <button type="submit" class="cta dark buy" id="buyBtn" ${status === 'ok' ? '' : 'disabled'}>
-              ${status === 'ok' ? 'Adicionar ao carrinho' : status === 'soldout' ? 'Esgotado' : 'Indisponível no momento'}
+            <button type="submit" class="cta dark buy" id="buyBtn" ${canBuy ? '' : 'disabled'}>
+              ${!SITE.shopOpen ? 'Compra em breve' : status === 'ok' ? 'Adicionar ao carrinho' : status === 'soldout' ? 'Esgotado' : 'Indisponível no momento'}
             </button>
             <button type="button" class="fav fav-inline" data-id="${p.id}" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>
@@ -152,14 +154,14 @@ Shell.mount();
     const s = chosen();
     if (!s) { inCart.textContent = ''; return; }
     const q = Cart.qtyOf(p.id, s), max = Catalog.stock(p, s);
-    inCart.textContent = q ? `Você já tem ${q} no carrinho (tamanho ${s})${q >= max ? ', o máximo disponível.' : '.'}` : '';
+    inCart.textContent = q ? `Você já tem ${q} no carrinho (tamanho ${s})${q >= max ? ', o máximo por pedido.' : '.'}` : '';
   };
   form.addEventListener('change', () => { sizeMsg.textContent = ''; $('#sizesBox').classList.remove('invalid'); refreshCartNote();
     Toast.show(`Tamanho ${chosen()} selecionado.`, { duration: 1800 }); });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (status !== 'ok') return;
+    if (!canBuy) return;
     const s = chosen();
     if (!s) {
       const msg = 'Selecione um tamanho antes de adicionar ao carrinho.';

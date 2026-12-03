@@ -10,16 +10,41 @@ const Fmt = {
   brl: (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
 };
 
+const MAX_PER_LINE = 10;   // limite por item no carrinho (o estoque real fica só no admin)
+
 const Catalog = {
+  // { idDaPeça: { P: true, M: false, ... } } vindo do banco; null = ainda não carregou / sem conexão
+  avail: null,
+  ready: Promise.resolve(),
   get: (id) => PRODUCTS.find((p) => p.id === id),
   url: (p) => `produto.html?p=${encodeURIComponent(p.id)}`,
-  sizes: (p) => Object.entries(p.sizes || {}),                     // [[tamanho, estoque], ...]
-  stock: (p, size) => Math.max(0, Number((p.sizes || {})[size]) || 0),
-  /* 'unknown' = tamanhos/estoque ainda não cadastrados · 'soldout' = tudo zerado · 'ok' = há estoque */
+  has(p, size) { return !!(this.avail && this.avail[p.id] && this.avail[p.id][size]); },
+  sizes(p) { return SIZES.map((s) => [s, this.has(p, s) ? 1 : 0]); },       // [[tamanho, disponível 1|0], ...]
+  // limite de unidades por pedido: sem o dado do banco, não bloqueia (o carrinho não some se ficar offline)
+  stock(p, size) { return this.avail ? (this.has(p, size) ? MAX_PER_LINE : 0) : MAX_PER_LINE; },
+  /* 'unknown' = estoque ainda não lançado · 'soldout' = tudo esgotado · 'ok' = há tamanho disponível */
   status(p) {
-    const s = this.sizes(p);
-    if (!s.length) return 'unknown';
-    return s.some(([, n]) => n > 0) ? 'ok' : 'soldout';
+    if (!this.avail || !this.avail[p.id]) return 'unknown';
+    return SIZES.some((s) => this.has(p, s)) ? 'ok' : 'soldout';
+  },
+  /* lê a disponibilidade (só sim/não por tamanho) direto da API pública do Firestore */
+  async load() {
+    const c = typeof FIREBASE_CONFIG !== 'undefined' ? FIREBASE_CONFIG : null;
+    if (!c || !c.projectId) return;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/availability?pageSize=100&key=${encodeURIComponent(c.apiKey)}`;
+      const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json(), out = {};
+      (j.documents || []).forEach((d) => {
+        const id = d.name.split('/').pop();
+        out[id] = {};
+        SIZES.forEach((s) => { out[id][s] = !!(d.fields && d.fields[s] && d.fields[s].booleanValue); });
+      });
+      this.avail = out;
+    } catch (e) { /* sem conexão: segue como "indisponível no momento" */ }
+    finally { clearTimeout(timer); }
   },
 };
 
@@ -75,12 +100,13 @@ const Cart = {
   add(id, size) {
     const p = Catalog.get(id);
     if (!p) return { ok: false, message: 'Produto não encontrado.' };
+    if (!SITE.shopOpen) return { ok: false, message: 'As compras ainda não abriram. Em breve!' };
     if (!size) return { ok: false, message: 'Selecione um tamanho antes de adicionar ao carrinho.' };
     const stock = Catalog.stock(p, size);
     if (stock <= 0) return { ok: false, message: `O tamanho ${size} está indisponível.` };
     const list = this.get();
     const line = list.find((l) => l.id === id && l.size === size);
-    if (line && line.qty >= stock) return { ok: false, message: `Você já tem todo o estoque do tamanho ${size} no carrinho.` };
+    if (line && line.qty >= stock) return { ok: false, message: `Você já tem o máximo por pedido do tamanho ${size} no carrinho.` };
     if (line) line.qty += 1; else list.push({ id, size, qty: 1 });
     this.save(list);
     return { ok: true, message: `${p.name} (${size}) adicionada ao carrinho.` };
@@ -91,7 +117,7 @@ const Cart = {
     const list = this.get();
     const line = list.find((l) => l.id === id && l.size === size);
     if (!line) return { ok: false };
-    if (qty > max) { return { ok: false, message: `Só há ${max} unidade(s) do tamanho ${size} em estoque.` }; }
+    if (qty > max) { return { ok: false, message: max ? `O máximo por pedido é ${max} unidades do mesmo tamanho.` : `O tamanho ${size} está indisponível.` }; }
     line.qty = Math.max(1, qty);
     this.save(list);
     return { ok: true };
@@ -252,3 +278,8 @@ Store.onChange(() => {
   });
 });
 window.addEventListener('storage', () => Store.changed());
+
+/* Carrega a disponibilidade (exceto nas páginas que marcam <body data-no-avail>) e avisa as páginas */
+if (!document.body.hasAttribute('data-no-avail')) {
+  Catalog.ready = Catalog.load().then(() => Store.changed());
+}

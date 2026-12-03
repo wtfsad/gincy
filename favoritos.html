@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="page-inner">
 <a class="skip" href="#main">Ir para o conteúdo</a>
@@ -30,8 +30,9 @@
 
 <footer class="footer"><span>GINCY © 2026</span></footer>
 
-<script src="data.js?v=3"></script>
-<script src="store.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="firebase-config.js?v=4"></script>
+<script src="store.js?v=4"></script>
 <script>
 Shell.mount();
 (function () {
@@ -39,9 +40,12 @@ Shell.mount();
   const empty = document.getElementById('empty');
   const total = document.getElementById('favTotal');
 
-  function render(announce) {
+  let last = null;
+  function render() {
     const ids = Favs.get();
     const items = PRODUCTS.filter((p) => ids.includes(p.id));
+    const announce = last !== null && items.length < last;   // só quando um favorito foi removido
+    last = items.length;
     total.textContent = items.length || '';
     grid.innerHTML = items.map(productCardHTML).join('');
     grid.hidden = items.length === 0;
@@ -50,8 +54,8 @@ Shell.mount();
     if (announce && !items.length) document.getElementById('main').focus();   // leitor de tela lê o estado vazio
   }
   // ao remover um favorito aqui, a lista se atualiza na hora
-  Store.onChange(() => render(true));
-  render(false);
+  Store.onChange(render);
+  render();
 })();
 </script>
 </body>

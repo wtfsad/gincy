@@ -12,16 +12,36 @@ const GincyAuth = {
     return typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG && !!FIREBASE_CONFIG.apiKey && !!FIREBASE_CONFIG.projectId;
   },
 
-  // carrega o SDK do Firebase (a menos que já esteja na página)
-  loadSdk() {
-    if (window.firebase && firebase.auth) return Promise.resolve();
-    const add = (src) => new Promise((ok, fail) => {
+  _add(src) {
+    return new Promise((ok, fail) => {
       const s = document.createElement('script');
       s.src = src; s.onload = ok; s.onerror = () => fail(new Error('sdk'));
       document.head.append(s);
     });
+  },
+
+  // carrega o SDK do Firebase (a menos que já esteja na página)
+  loadSdk() {
+    if (window.firebase && firebase.auth) return Promise.resolve();
     const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
-    return add(base + 'firebase-app-compat.js').then(() => add(base + 'firebase-auth-compat.js'));
+    return this._add(base + 'firebase-app-compat.js').then(() => this._add(base + 'firebase-auth-compat.js'));
+  },
+
+  /* banco de dados (Firestore): só carregado na área admin */
+  async db() {
+    await this.init();
+    if (!firebase.firestore) await this._add(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-firestore-compat.js`);
+    return firebase.firestore();
+  },
+
+  /* a conta é de admin se existir o documento admins/<email>. As regras do banco
+     garantem que só o próprio e-mail (ou outro admin) consegue ler esse documento. */
+  async isAdmin(user) {
+    if (!user || !user.email) return false;
+    try {
+      const doc = await (await this.db()).collection('admins').doc(user.email.toLowerCase()).get();
+      return doc.exists;
+    } catch (e) { return false; }
   },
 
   /* devolve o objeto auth, ou null se o login não foi configurado */

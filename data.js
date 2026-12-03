@@ -1,11 +1,12 @@
-/* =====================================================================
-   CATÁLOGO — ÚNICA fonte de dados das peças (nomes, preços, imagens,
-   tamanhos e estoque). Todas as páginas leem daqui.
+﻿/* =====================================================================
+   CATÁLOGO — ÚNICA fonte de dados das peças (nomes, preços, imagens).
+   Todas as páginas leem daqui.
+
+   ESTOQUE: não fica neste arquivo. Ele é lançado pela página admin.html
+   (banco Firestore). O cliente só vê se cada tamanho (P, M, G, GG) está
+   disponível ou esgotado, nunca a quantidade.
 
    O QUE AINDA PRECISA SER PREENCHIDO (não foi informado, então ficou vazio):
-   - sizes:       tamanhos e estoque, ex.:  sizes: { P: 4, M: 10, G: 0 }
-                  (0 = indisponível). Enquanto estiver vazio, a página da
-                  peça mostra "tamanhos em atualização" e não permite comprar.
    - description: texto de descrição da peça.
    - specs:       linhas extras da ficha técnica, ex.:
                   specs: [{ label: 'Composição', value: '...' }]
@@ -18,7 +19,11 @@ const SITE = {
   collection: 'GINCY 26©',
   whatsapp: '5511977658526',
   instagram: 'gincybr',
+  shopOpen: false, // false = botão de comprar indisponível ("Compra em breve"). Mude para true quando o pagamento existir.
 };
+
+// Numeração única de todas as peças. Cada peça tem uma cor só (sem variação de cor).
+const SIZES = ['P', 'M', 'G', 'GG'];
 
 const SIZE_GUIDE = null; // tabela de medidas ainda não informada (veja acima)
 
@@ -33,7 +38,7 @@ const img = (id, n, ext, kind, alt) => ({
 const PRODUCTS = [
   {
     id: 'dollar', name: 'Gincy Dollar', price: 17990,
-    description: '', specs: [], sizes: {},
+    description: '', specs: [],
     images: [
       img('dollar', 1, 'png', 'pack', 'Gincy Dollar, costas'),
       img('dollar', 2, 'png', 'pack', 'Gincy Dollar, frente'),
@@ -43,7 +48,7 @@ const PRODUCTS = [
   },
   {
     id: 'dom-perignon', name: 'Gincy Dom Pérignon', price: 17990,
-    description: '', specs: [], sizes: {},
+    description: '', specs: [],
     images: [
       img('dom-perignon', 1, 'png', 'pack', 'Gincy Dom Pérignon, costas'),
       img('dom-perignon', 2, 'png', 'pack', 'Gincy Dom Pérignon, frente'),
@@ -52,7 +57,7 @@ const PRODUCTS = [
   },
   {
     id: 'paris', name: 'Gincy Paris', price: 17990,
-    description: '', specs: [], sizes: {},
+    description: '', specs: [],
     images: [
       img('paris', 1, 'png', 'pack', 'Gincy Paris, costas'),
       img('paris', 2, 'png', 'pack', 'Gincy Paris, frente'),
@@ -62,7 +67,7 @@ const PRODUCTS = [
   },
   {
     id: 'graffiti', name: 'Gincy Graffiti', price: 17990,
-    description: '', specs: [], sizes: {},
+    description: '', specs: [],
     images: [
       img('graffiti', 1, 'png', 'pack', 'Gincy Graffiti, costas'),
       img('graffiti', 2, 'png', 'pack', 'Gincy Graffiti, frente'),
