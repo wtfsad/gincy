@@ -545,3 +545,38 @@ dialog#guide { margin: auto; }
 .acc-links a:hover { color: #555; }
 .auth-card .auth-notice + .acc-links, .auth-card .auth-error + .acc-links { margin-top: 0; }
 @media (max-width: 600px) { .auth-card { padding: 36px 16px 60px; } }
+
+/* ---- Área do cliente (conta) ---- */
+.acc-wrap { max-width: 920px; margin: 0 auto; padding: 56px 20px 80px; }
+.acc-title { font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 600; }
+.acc-hello { color: var(--muted); margin: 6px 0 28px; }
+.acc-layout { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: start; }
+.acc-nav { display: flex; flex-direction: column; gap: 4px; }
+.acc-nav a { font-size: 1.15rem; color: #8a8a8a; min-height: 44px; display: flex; align-items: center; }
+.acc-nav a[aria-current="page"] { color: #111; font-weight: 600; }
+.acc-panels h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; }
+.acc-card { border: 1px solid #e6e6e3; border-radius: 16px; padding: 4px 20px; background: #fff; margin-bottom: 18px; }
+.acc-card.muted, .muted { color: var(--muted); }
+.acc-card.muted { padding: 18px 20px; }
+.acc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 36px 20px; }
+.acc-empty svg { color: #8a8a8a; margin-bottom: 4px; }
+.acc-empty .cta { margin-top: 14px; }
+.orders { list-style: none; margin: 0; padding: 0; }
+.order { padding: 18px 20px; }
+.order-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.order-head .muted { margin-left: 10px; font-size: .9rem; }
+.order-status { font-size: .85rem; background: #f3f3f1; padding: 4px 12px; border-radius: 999px; }
+.order-items { list-style: none; margin: 14px 0; padding: 0; }
+.order-items li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #efefed; }
+.order-total { display: flex; justify-content: space-between; border-top: 1px solid #efefed; padding-top: 12px; }
+.acc-signout { margin-top: 28px; min-height: 44px; padding: 0 26px; border: 1px solid #ccc; border-radius: 999px; background: #fff; font: inherit; cursor: pointer; }
+.acc-signout:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+@media (hover: hover) { .acc-signout:hover:not(:disabled), .acc-nav a:hover { border-color: #111; color: #111; } }
+.acc-signout:disabled { opacity: .5; cursor: default; }
+.acc-wrap .acc-data > div:last-child { border-bottom: 0; }
+@media (max-width: 700px) {
+  .acc-wrap { padding: 36px 16px 60px; }
+  .acc-layout { grid-template-columns: 1fr; gap: 18px; }
+  .acc-nav { flex-direction: row; gap: 22px; border-bottom: 1px solid #e6e6e3; }
+  .acc-nav a { font-size: 1.05rem; }
+}

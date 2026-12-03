@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="page-inner">
 <a class="skip" href="#main">Ir para o conteúdo</a>
@@ -28,32 +28,61 @@
   </section>
 
   <!-- logado -->
-  <section class="auth-card" id="account" hidden aria-labelledby="accTitle">
-    <h1 id="accTitle">Minha conta</h1>
-    <dl class="acc-data">
-      <div><dt>Nome</dt><dd id="accName">—</dd></div>
-      <div><dt>E-mail</dt><dd id="accEmail">—</dd></div>
-      <div><dt>Entrou com</dt><dd id="accProvider">—</dd></div>
-    </dl>
+  <section class="acc-wrap" id="account" hidden>
+    <h1 class="acc-title" id="accTitle" tabindex="-1">Minha conta</h1>
+    <p class="acc-hello" id="accHello"></p>
 
-    <div class="auth-notice" id="verifyBox" hidden>
-      <p>Seu e-mail ainda não foi confirmado. Enviamos um link de confirmação para a sua caixa de entrada.</p>
-      <button type="button" class="text-link" id="resendBtn">Reenviar e-mail de confirmação</button>
+    <div class="acc-layout">
+      <nav class="acc-nav" aria-label="Área do cliente">
+        <a href="#pedidos" id="tabPedidos" data-tab="pedidos">Pedidos</a>
+        <a href="#perfil" id="tabPerfil" data-tab="perfil">Perfil</a>
+      </nav>
+
+      <div class="acc-panels">
+        <!-- Pedidos -->
+        <section id="panelPedidos" aria-labelledby="hPedidos">
+          <h2 id="hPedidos">Pedidos</h2>
+          <div id="ordersLoading" class="acc-card muted" role="status">Carregando pedidos…</div>
+          <div id="ordersEmpty" class="acc-card acc-empty" hidden>
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            <p><strong>Você ainda não fez nenhuma compra.</strong></p>
+            <p class="muted">Quando você comprar, seus pedidos e o histórico aparecem aqui.</p>
+            <a class="cta dark" href="index.html#lookbook">Ver o lookbook</a>
+          </div>
+          <ul id="ordersList" class="orders" hidden></ul>
+        </section>
+
+        <!-- Perfil -->
+        <section id="panelPerfil" aria-labelledby="hPerfil" hidden>
+          <h2 id="hPerfil">Perfil</h2>
+          <dl class="acc-card acc-data">
+            <div><dt>Nome</dt><dd id="accName">—</dd></div>
+            <div><dt>E-mail</dt><dd id="accEmail">—</dd></div>
+            <div><dt>Entrou com</dt><dd id="accProvider">—</dd></div>
+          </dl>
+
+          <div class="auth-notice" id="verifyBox" hidden>
+            <p>Seu e-mail ainda não foi confirmado. Enviamos um link de confirmação para a sua caixa de entrada.</p>
+            <button type="button" class="text-link" id="resendBtn">Reenviar e-mail de confirmação</button>
+          </div>
+          <p class="auth-notice ok" id="authOk" role="status" hidden></p>
+          <p class="auth-error" id="authError" role="alert" hidden></p>
+
+          <p class="acc-links"><a href="favoritos.html">Meus favoritos</a><a href="carrinho.html">Meu carrinho</a></p>
+        </section>
+
+        <button type="button" class="acc-signout" id="signOutBtn">Sair da conta</button>
+      </div>
     </div>
-    <p class="auth-notice ok" id="authOk" role="status" hidden></p>
-    <p class="auth-error" id="authError" role="alert" hidden></p>
-
-    <p class="acc-links"><a href="favoritos.html">Meus favoritos</a><a href="carrinho.html">Meu carrinho</a></p>
-    <button type="button" class="cta dark auth-submit" id="signOutBtn">Sair da conta</button>
   </section>
 </main>
 
 <footer class="footer"><span>GINCY © 2026</span></footer>
 
-<script src="data.js"></script>
-<script src="store.js"></script>
-<script src="firebase-config.js"></script>
-<script src="auth.js"></script>
-<script src="conta.js"></script>
+<script src="data.js?v=3"></script>
+<script src="store.js?v=3"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="auth.js?v=3"></script>
+<script src="conta.js?v=3"></script>
 </body>
 </html>
