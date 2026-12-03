@@ -167,9 +167,9 @@ const Shell = {
       </button>
       ${hero ? logo : `<a class="logo-link" href="index.html" aria-label="GINCY, ir para o início">${logo}</a>`}
       <nav class="top-right" aria-label="Conta e compras">
-        <button type="button" class="icon-btn" id="profileBtn" aria-label="Perfil">
+        <a class="icon-btn${/(entrar|conta).html$/.test(location.pathname) ? ' current' : ''}" href="conta.html" aria-label="Minha conta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-        </button>
+        </a>
         <a class="icon-btn${location.pathname.endsWith('favoritos.html') ? ' current' : ''}" href="favoritos.html" aria-label="Favoritos">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>
           <span class="badge" data-badge="fav" aria-hidden="true"></span>
@@ -217,7 +217,6 @@ const Shell = {
     overlay.addEventListener('click', () => toggle(false));
     sidebar.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggle(false)));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sidebar.classList.contains('open')) toggle(false); });
-    document.getElementById('profileBtn').addEventListener('click', () => Toast.show('Área do cliente em breve.'));
 
     // redes sociais: aparecem quando o rodapé (última linha da página) entra na tela
     const social = document.getElementById('social'), footer = document.querySelector('.footer');

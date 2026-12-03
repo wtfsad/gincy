@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · GINCY 26©</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-inner">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header id="header-slot"></header>
+
+<main id="main" tabindex="-1">
+  <section class="auth-card" id="card" data-mode="login" aria-labelledby="authTitle">
+    <h1 id="authTitle">Entrar</h1>
+    <p class="auth-sub" id="authSub">Acesse a sua conta GINCY.</p>
+
+    <p class="auth-notice" id="notConfigured" hidden>O login ainda não foi ativado neste site. Em breve você poderá entrar aqui.</p>
+    <p class="auth-notice ok" id="authOk" role="status" hidden></p>
+    <p class="auth-error" id="authError" role="alert" hidden></p>
+
+    <div id="googleBox">
+      <button type="button" class="google-btn" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span>Continuar com Google</span>
+      </button>
+      <p class="or" aria-hidden="true"><span>ou</span></p>
+    </div>
+
+    <!-- Entrar -->
+    <form id="formLogin" novalidate>
+      <label for="liEmail">E-mail</label>
+      <input id="liEmail" type="email" inputmode="email" autocomplete="username" required>
+      <label for="liPass">Senha</label>
+      <div class="pw">
+        <input id="liPass" type="password" autocomplete="current-password" required>
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="liPass">Mostrar</button>
+      </div>
+      <button type="submit" class="cta dark auth-submit">Entrar</button>
+      <p class="auth-links">
+        <button type="button" class="text-link" data-go="recuperar">Esqueci minha senha</button>
+        <button type="button" class="text-link" data-go="criar">Criar conta</button>
+      </p>
+    </form>
+
+    <!-- Criar conta -->
+    <form id="formSignup" novalidate hidden>
+      <label for="suName">Nome <span class="opt">(opcional)</span></label>
+      <input id="suName" type="text" autocomplete="name">
+      <label for="suEmail">E-mail</label>
+      <input id="suEmail" type="email" inputmode="email" autocomplete="email" required>
+      <label for="suPass">Senha <span class="opt">(mínimo de 8 caracteres)</span></label>
+      <div class="pw">
+        <input id="suPass" type="password" autocomplete="new-password" minlength="8" required>
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="suPass">Mostrar</button>
+      </div>
+      <button type="submit" class="cta dark auth-submit">Criar conta</button>
+      <p class="auth-links"><button type="button" class="text-link" data-go="entrar">Já tenho conta</button></p>
+    </form>
+
+    <!-- Recuperar senha -->
+    <form id="formReset" novalidate hidden>
+      <label for="rsEmail">E-mail da sua conta</label>
+      <input id="rsEmail" type="email" inputmode="email" autocomplete="email" required>
+      <button type="submit" class="cta dark auth-submit">Enviar link de recuperação</button>
+      <p class="auth-links"><button type="button" class="text-link" data-go="entrar">Voltar para entrar</button></p>
+    </form>
+  </section>
+</main>
+
+<footer class="footer"><span>GINCY © 2026</span></footer>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="firebase-config.js"></script>
+<script src="auth.js"></script>
+<script src="entrar.js"></script>
+</body>
+</html>

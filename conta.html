@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha conta · GINCY 26©</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-inner">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header id="header-slot"></header>
+
+<main id="main" tabindex="-1">
+  <!-- carregando -->
+  <section class="auth-card" id="loading" role="status" aria-live="polite">
+    <h1>Minha conta</h1>
+    <p class="auth-sub">Carregando…</p>
+  </section>
+
+  <!-- login não configurado -->
+  <section class="auth-card" id="notConfigured" hidden>
+    <h1>Minha conta</h1>
+    <p class="auth-notice">O login ainda não foi ativado neste site.</p>
+    <a class="cta dark auth-submit" href="index.html">Voltar ao início</a>
+  </section>
+
+  <!-- logado -->
+  <section class="auth-card" id="account" hidden aria-labelledby="accTitle">
+    <h1 id="accTitle">Minha conta</h1>
+    <dl class="acc-data">
+      <div><dt>Nome</dt><dd id="accName">—</dd></div>
+      <div><dt>E-mail</dt><dd id="accEmail">—</dd></div>
+      <div><dt>Entrou com</dt><dd id="accProvider">—</dd></div>
+    </dl>
+
+    <div class="auth-notice" id="verifyBox" hidden>
+      <p>Seu e-mail ainda não foi confirmado. Enviamos um link de confirmação para a sua caixa de entrada.</p>
+      <button type="button" class="text-link" id="resendBtn">Reenviar e-mail de confirmação</button>
+    </div>
+    <p class="auth-notice ok" id="authOk" role="status" hidden></p>
+    <p class="auth-error" id="authError" role="alert" hidden></p>
+
+    <p class="acc-links"><a href="favoritos.html">Meus favoritos</a><a href="carrinho.html">Meu carrinho</a></p>
+    <button type="button" class="cta dark auth-submit" id="signOutBtn">Sair da conta</button>
+  </section>
+</main>
+
+<footer class="footer"><span>GINCY © 2026</span></footer>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="firebase-config.js"></script>
+<script src="auth.js"></script>
+<script src="conta.js"></script>
+</body>
+</html>
