@@ -607,3 +607,21 @@ dialog#guide { margin: auto; }
 .admin-add-row .cta { border-radius: 999px; min-height: 48px; padding: 0 22px; }
 .small { font-size: .85rem; }
 @media (max-width: 700px) { .stock-list { grid-template-columns: 1fr; } }
+
+/* ---- Carrinho completo: resumo, bilhetinhos, recomendações ---- */
+.sum-row .muted { color: var(--muted); font-size: .95rem; }
+.sum-row.sum-total { border-top: 1px solid #dcdcd8; padding-top: 14px; margin-top: 10px; font-size: 1.2rem; }
+.sum-note { color: var(--muted); font-size: .82rem; margin: 2px 0 0; }
+.cta:disabled { background: #c9c9c6; color: #fff; cursor: not-allowed; border-color: #c9c9c6; }
+.checkout-note { text-align: center; font-size: .88rem; color: #666; margin: -4px 0 14px; }
+.trust { list-style: none; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid #dcdcd8; display: grid; gap: 12px; }
+.trust li { display: flex; align-items: center; gap: 12px; font-size: .95rem; }
+.trust svg { width: 24px; height: 24px; flex: none; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.recs { max-width: 1300px; margin: 64px auto 0; padding: 0 4vw; }
+.recs .section-title { padding: 0; }
+.rec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 600px) {
+  .recs { padding: 0 16px; margin-top: 48px; }
+  .rec-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 6px; margin-right: -16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
+  .rec-grid .product { flex: 0 0 62%; scroll-snap-align: start; }
+}

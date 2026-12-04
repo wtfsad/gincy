@@ -19,7 +19,8 @@ const SITE = {
   collection: 'GINCY 26©',
   whatsapp: '5511977658526',
   instagram: 'gincybr',
-  shopOpen: false, // false = botão de comprar indisponível ("Compra em breve"). Mude para true quando o pagamento existir.
+  cartOpen: true,      // true = "Adicionar ao carrinho" liberado nas páginas das peças
+  checkoutOpen: false, // false = "Finalizar compra" (pagamento) continua desativado. Mude para true quando o pagamento existir.
 };
 
 // Numeração única de todas as peças. Cada peça tem uma cor só (sem variação de cor).

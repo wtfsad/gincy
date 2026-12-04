@@ -100,7 +100,7 @@ const Cart = {
   add(id, size) {
     const p = Catalog.get(id);
     if (!p) return { ok: false, message: 'Produto não encontrado.' };
-    if (!SITE.shopOpen) return { ok: false, message: 'As compras ainda não abriram. Em breve!' };
+    if (!SITE.cartOpen) return { ok: false, message: 'O carrinho ainda não está liberado. Em breve!' };
     if (!size) return { ok: false, message: 'Selecione um tamanho antes de adicionar ao carrinho.' };
     const stock = Catalog.stock(p, size);
     if (stock <= 0) return { ok: false, message: `O tamanho ${size} está indisponível.` };

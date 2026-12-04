@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="page-inner">
 <a class="skip" href="#main">Ir para o conteúdo</a>
@@ -20,11 +20,20 @@
     <ul class="cart-list" id="cartList" aria-label="Itens do carrinho"></ul>
 
     <aside class="summary" aria-labelledby="sumTitle">
-      <h2 id="sumTitle">Resumo</h2>
-      <div class="sum-row"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
-      <p class="missing small">Frete e prazo de entrega ainda não informados.</p>
-      <button type="button" class="cta dark" id="checkout">Finalizar compra</button>
+      <h2 id="sumTitle">Resumo do pedido</h2>
+      <div class="sum-row"><span>Itens (<span id="sumCount">0</span>)</span><span id="subtotal">R$ 0,00</span></div>
+      <div class="sum-row"><span>Frete</span><span class="muted">A calcular</span></div>
+      <div class="sum-row sum-total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+      <p class="sum-note">O valor do frete é somado na finalização.</p>
+      <button type="button" class="cta dark" id="checkout" disabled>Finalizar compra</button>
+      <p class="checkout-note" id="checkoutNote">O pagamento será liberado em breve.</p>
       <a class="continue" href="index.html#lookbook">Continuar comprando</a>
+
+      <ul class="trust" aria-label="Garantias da loja">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Envio rastreado</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pagamento seguro</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Entrega garantida</li>
+      </ul>
     </aside>
   </div>
 
@@ -34,13 +43,18 @@
     <p>Você ainda não adicionou nenhuma peça ao carrinho.</p>
     <a class="cta dark" href="index.html#lookbook">Ver o lookbook</a>
   </section>
+
+  <section class="recs" aria-labelledby="recsTitle">
+    <h2 class="section-title" id="recsTitle">Talvez você goste</h2>
+    <div class="rec-grid" id="recGrid"></div>
+  </section>
 </main>
 
 <footer class="footer"><span>GINCY © 2026</span></footer>
 
-<script src="data.js?v=5"></script>
-<script src="firebase-config.js?v=5"></script>
-<script src="store.js?v=5"></script>
-<script src="carrinho.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="firebase-config.js?v=6"></script>
+<script src="store.js?v=6"></script>
+<script src="carrinho.js?v=6"></script>
 </body>
 </html>

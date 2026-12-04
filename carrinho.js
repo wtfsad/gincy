@@ -15,6 +15,8 @@ Shell.mount();
     empty.hidden = lines.length > 0;
     layout.setAttribute('aria-busy', 'false');
     subtotal.textContent = Fmt.brl(Cart.subtotal());
+    document.getElementById('sumCount').textContent = Cart.count();
+    document.getElementById('total').textContent = Fmt.brl(Cart.subtotal());   // o frete entra na finalização
 
     list.innerHTML = lines.map((l) => {
       const p = Catalog.get(l.id), max = Catalog.stock(p, l.size), key = `${l.id}|${l.size}`;
@@ -60,9 +62,31 @@ Shell.mount();
     (again && !again.disabled ? again : list.querySelector(`.cart-item[data-key="${item.dataset.key}"] .qty output`))?.focus?.();
   });
 
-  document.getElementById('checkout').addEventListener('click', () =>
-    Toast.show('Finalização da compra em breve.'));
+  /* pagamento: só habilita quando SITE.checkoutOpen for true (e houver itens) */
+  function syncCheckout() {
+    const btn = document.getElementById('checkout');
+    btn.disabled = !SITE.checkoutOpen || Cart.count() === 0;
+    document.getElementById('checkoutNote').hidden = !!SITE.checkoutOpen;
+  }
+  document.getElementById('checkout').addEventListener('click', () => {
+    if (!SITE.checkoutOpen) return;
+    Toast.show('Finalização da compra em breve.');
+  });
 
-  Store.onChange(render);
-  render();
+  /* "Talvez você goste": 3 peças, preferindo as que ainda não estão no carrinho */
+  let recKey = '';
+  function renderRecs() {
+    const inCart = new Set(Cart.get().map((l) => l.id));
+    // ordem: fora do carrinho e com estoque → fora do carrinho → já no carrinho
+    const rank = (p) => (inCart.has(p.id) ? 2 : Catalog.status(p) === 'soldout' ? 1 : 0);
+    const pool = PRODUCTS.slice().sort((a, b) => rank(a) - rank(b));
+    const picks = pool.slice(0, 3);
+    const key = picks.map((p) => p.id + Catalog.status(p)).join('|');
+    if (key === recKey) return;                       // evita redesenhar à toa (favoritar não pisca)
+    recKey = key;
+    document.getElementById('recGrid').innerHTML = picks.map(productCardHTML).join('');
+  }
+
+  Store.onChange(() => { render(); syncCheckout(); renderRecs(); });
+  render(); syncCheckout(); renderRecs();
 })();

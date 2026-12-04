@@ -18,7 +18,7 @@ Shell.mount();
 
   const status = Catalog.status(p);              // 'ok' | 'soldout' | 'unknown'
   const sizes = Catalog.sizes(p);
-  const canBuy = SITE.shopOpen && status === 'ok';
+  const canBuy = SITE.cartOpen && status === 'ok';
   const n = p.images.length;
 
   /* ------------------------- estrutura ------------------------- */
@@ -82,7 +82,7 @@ Shell.mount();
 
           <div class="buy-row">
             <button type="submit" class="cta dark buy" id="buyBtn" ${canBuy ? '' : 'disabled'}>
-              ${!SITE.shopOpen ? 'Compra em breve' : status === 'ok' ? 'Adicionar ao carrinho' : status === 'soldout' ? 'Esgotado' : 'Indisponível no momento'}
+              ${!SITE.cartOpen ? 'Compra em breve' : status === 'ok' ? 'Adicionar ao carrinho' : status === 'soldout' ? 'Esgotado' : 'Indisponível no momento'}
             </button>
             <button type="button" class="fav fav-inline" data-id="${p.id}" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>
