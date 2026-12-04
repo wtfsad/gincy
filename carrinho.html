@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="page-inner">
 <a class="skip" href="#main">Ir para o conteúdo</a>
@@ -17,7 +17,15 @@
   <h1 class="section-title">Carrinho <span id="cartTotalItems"></span></h1>
 
   <div class="cart-layout" id="cartLayout" aria-busy="true">
-    <ul class="cart-list" id="cartList" aria-label="Itens do carrinho"></ul>
+    <div class="cart-col" id="cartCol">
+      <ul class="cart-list" id="cartList" aria-label="Itens do carrinho"></ul>
+
+      <!-- sugestões pequenas, abaixo dos itens (com o carrinho vazio, o script move esta seção para baixo do aviso) -->
+      <section class="mini-recs" id="recs" aria-labelledby="recsTitle" hidden>
+        <h2 id="recsTitle">Talvez você goste</h2>
+        <div class="mini-grid" id="recGrid"></div>
+      </section>
+    </div>
 
     <aside class="summary" aria-labelledby="sumTitle">
       <h2 id="sumTitle">Resumo do pedido</h2>
@@ -45,17 +53,13 @@
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Entrega garantida</li>
   </ul>
 
-  <section class="recs" id="recs" aria-labelledby="recsTitle" hidden>
-    <h2 class="section-title" id="recsTitle">Talvez você goste</h2>
-    <div class="rec-grid" id="recGrid"></div>
-  </section>
 </main>
 
 <footer class="footer"><span>GINCY © 2026</span></footer>
 
-<script src="data.js?v=8"></script>
-<script src="firebase-config.js?v=8"></script>
-<script src="store.js?v=8"></script>
-<script src="carrinho.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="store.js?v=9"></script>
+<script src="carrinho.js?v=9"></script>
 </body>
 </html>

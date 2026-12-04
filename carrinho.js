@@ -80,13 +80,31 @@ Shell.mount();
     const inCart = new Set(Cart.get().map((l) => l.id));
     const rank = (p) => (Catalog.status(p) === 'soldout' ? 1 : 0);
     const picks = PRODUCTS.filter((p) => !inCart.has(p.id)).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
-    const key = picks.map((p) => p.id + Catalog.status(p)).join('|');
-    if (key === recKey) return;                       // evita redesenhar à toa (favoritar não pisca)
+
+    // posição: abaixo dos itens (carrinho com peças) ou abaixo do aviso de carrinho vazio
+    const recs = document.getElementById('recs'), filled = Cart.count() > 0;
+    const col = document.getElementById('cartCol'), empty = document.getElementById('empty');
+    if (filled) { if (recs.parentElement !== col) col.append(recs); }
+    else if (recs.previousElementSibling !== empty) empty.after(recs);
+    recs.classList.toggle('solo', !filled);
+
+    const key = (filled ? 'c' : 'e') + picks.map((p) => p.id + Catalog.status(p)).join('|');
+    if (key === recKey) return;                       // evita redesenhar à toa
     recKey = key;
-    document.getElementById('recs').hidden = picks.length === 0;
-    const grid = document.getElementById('recGrid');
-    grid.dataset.n = picks.length;
-    grid.innerHTML = picks.map(productCardHTML).join('');
+    recs.hidden = picks.length === 0;
+    // cada peça alterna sozinha entre as duas imagens principais (as mesmas do lookbook)
+    document.getElementById('recGrid').innerHTML = picks.map((p, i) => {
+      const [a, b] = p.images, st = Catalog.status(p);
+      return `
+      <a class="mini" href="${Catalog.url(p)}" aria-label="Ver ${p.name}, ${Fmt.brl(p.price)}${st === 'soldout' ? ', esgotado' : ''}">
+        <span class="mini-img" style="--d:${-i * 2.3}s">
+          <img class="m1" src="${a.src}" alt="${a.alt}" loading="lazy" draggable="false">
+          ${b ? `<img class="m2" src="${b.src}" alt="" aria-hidden="true" loading="lazy" draggable="false">` : ''}
+        </span>
+        <span class="mini-name">${p.name}</span>
+        <span class="mini-price">${st === 'soldout' ? 'Esgotado' : Fmt.brl(p.price)}</span>
+      </a>`;
+    }).join('');
   }
 
   Store.onChange(() => { render(); syncCheckout(); renderRecs(); });
