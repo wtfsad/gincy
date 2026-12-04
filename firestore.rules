@@ -5,6 +5,7 @@
 //   availability/<peça>  disponível/esgotado por tamanho (sim/não). Qualquer pessoa LÊ, só admin ESCREVE.
 //   stock/<peça>         quantidades reais. Só admin lê e escreve (o cliente nunca vê).
 //   admins/<e-mail>      quem pode usar o painel. O ID do documento é o e-mail em minúsculas.
+//   users/<uid>/addresses/<id>  endereços da cliente. Só a própria cliente lê e escreve (máx. 5, controlado pelo site).
 //
 // Para ser admin é preciso estar logado, com e-mail confirmado (login do Google já vem confirmado)
 // e ter um documento em admins/ com o próprio e-mail.
@@ -33,6 +34,22 @@ service cloud.firestore {
       allow get: if (signedIn() && request.auth.token.email.lower() == email) || isAdmin();
       allow list, create, delete: if isAdmin();
       allow update: if false;
+    }
+
+    // endereços: cada cliente só acessa os seus
+    match /users/{uid}/addresses/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','cep','phone','street','number','complement','district','city','state','isDefault','created','updated'])
+        && request.resource.data.keys().hasAll(['name','cep','street','number','district','city','state','isDefault'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.cep is string && request.resource.data.cep.size() == 8
+        && request.resource.data.street is string && request.resource.data.street.size() <= 100
+        && request.resource.data.number is string && request.resource.data.number.size() <= 12
+        && request.resource.data.district is string && request.resource.data.district.size() <= 60
+        && request.resource.data.city is string && request.resource.data.city.size() <= 60
+        && request.resource.data.state is string && request.resource.data.state.size() == 2
+        && request.resource.data.isDefault is bool;
     }
 
     // todo o resto fica fechado
