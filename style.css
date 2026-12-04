@@ -625,3 +625,61 @@ dialog#guide { margin: auto; }
   .rec-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 6px; margin-right: -16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
   .rec-grid .product { flex: 0 0 62%; scroll-snap-align: start; }
 }
+
+/* ---- Busca (bússola, painel, sugestões, resultados) ---- */
+.search-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 35; background: #fff; color: #111;
+  padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 22px calc(16px + env(safe-area-inset-left));
+  box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.search-panel[hidden] { display: none; }
+.search-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: flex-start; gap: 8px; }
+.search-inner > #searchHost { flex: 1; min-width: 0; }
+.sp-close { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; transition: background .2s, transform .15s; }
+.sp-close svg { width: 22px; height: 22px; fill: none; stroke: #111; stroke-width: 1.7; stroke-linecap: round; }
+@media (hover: hover) { .sp-close:hover { background: rgba(0,0,0,.07); } }
+.sp-close:active { transform: scale(.88); }
+.sp-close:focus-visible, .sf-go:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+.sf { position: relative; }
+.sf-box { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 6px 0 16px; border: 1px solid #cfcfcb; border-radius: 999px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+.sf-box:focus-within { border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,.12); }
+.sf-box > svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #111; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sf-input { position: relative; flex: 1; min-width: 0; height: 50px; }
+.sf-input input, .sf-ghost { position: absolute; inset: 0; width: 100%; height: 100%; font: inherit; font-size: 16px; line-height: 50px; padding: 0; border: 0; }
+.sf-input input { background: transparent; z-index: 1; outline: none; -webkit-appearance: none; appearance: none; color: #111; }
+.sf-input input::-webkit-search-cancel-button, .sf-input input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.sf-input input::placeholder { color: #8a8a8a; }
+.sf-ghost { z-index: 0; color: #a5a5a2; white-space: pre; overflow: hidden; pointer-events: none; }
+.sf-ghost span { visibility: hidden; }
+.sf-go { width: 42px; height: 42px; flex: none; border-radius: 50%; background: #111; display: grid; place-items: center; transition: transform .15s, background .2s; }
+.sf-go svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .sf-go:hover { background: #333; } }
+.sf-go:active { transform: scale(.9); }
+.sf-list { list-style: none; margin: 8px 0 0; padding: 6px; border: 1px solid #e6e6e3; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.sf-list[hidden] { display: none; }
+.sf-list li a { display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 12px; min-height: 56px; }
+.sf-list li a img { width: 44px; height: 44px; object-fit: contain; background: #f3f3f1; border-radius: 8px; flex: none; }
+.sf-name { flex: 1; font-weight: 500; }
+.sf-price { color: var(--muted); font-size: .9rem; }
+.sf-list li[aria-selected="true"] a { background: #f0f0ee; outline: 2px solid #111; outline-offset: -2px; }
+@media (hover: hover) { .sf-list li a:hover { background: #f5f5f3; } }
+.sf-none { padding: 16px 14px; color: #555; }
+
+.search-main { max-width: 1100px; margin: 0 auto; padding: 48px 20px 80px; }
+.search-main h1 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 600; margin-bottom: 20px; }
+.search-main .sf { max-width: 640px; margin-bottom: 28px; }
+.search-main .sf-list { display: none; }
+.search-count { color: var(--muted); margin-bottom: 18px; }
+.search-main .grid { padding: 0; }
+.search-empty { text-align: center; padding: 50px 20px 20px; max-width: 560px; margin: 0 auto; }
+.search-empty h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 600; margin: 14px 0 10px; }
+.search-empty p { color: #666; line-height: 1.5; margin-bottom: 24px; }
+.search-empty svg { width: 52px; height: 52px; fill: none; stroke: #bbb; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { .search-main { padding: 32px 16px 60px; } }
+
+/* ---- Celulares estreitos: cabe a bússola + 3 ícones sem a logo ficar por baixo ---- */
+@media (max-width: 385px) {
+  .top-right .icon-btn { width: 40px; height: 40px; }
+  .hero .logo { left: calc(50% - 58px); width: 68px; }
+  .topbar.solid .logo-link { left: calc(50% - 58px); }
+  .topbar.solid .logo { width: 68px; }
+}

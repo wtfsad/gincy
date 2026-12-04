@@ -180,6 +180,139 @@ function productCardHTML(p) {
   </article>`;
 }
 
+/* ---------------- Busca de produtos ----------------
+   Tolerante: ignora acentos e maiúsculas, aceita pedaço do nome ("dom per")
+   e pequenos erros de digitação ("dolar" encontra "Dollar"). */
+const Search = {
+  norm: (s) => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim(),
+
+  // distância de edição (quantas letras trocar/colocar/tirar)
+  dist(a, b) {
+    const m = a.length, n = b.length;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  },
+
+  // pontuação da peça para a busca (0 = não combina)
+  score(p, query) {
+    const q = this.norm(query);
+    if (!q) return 0;
+    const name = this.norm(p.name);
+    if (name === q) return 100;
+    if (name.startsWith(q)) return 90;
+    if (name.includes(q)) return 80;
+    const words = name.split(' ').concat(['camiseta']);
+    const toks = q.split(' ');
+    let total = 0;
+    for (const t of toks) {
+      const tol = t.length <= 3 ? 0 : t.length <= 6 ? 1 : 2;           // erros aceitos, conforme o tamanho da palavra
+      let best = 0;
+      for (const w of words) {
+        if (w === t) best = Math.max(best, 10);
+        else if (w.startsWith(t)) best = Math.max(best, 8);
+        else if (t.length >= 3 && w.includes(t)) best = Math.max(best, 6);
+        else if (tol && Math.abs(w.length - t.length) <= tol && this.dist(w, t) <= tol) best = Math.max(best, 5);
+        else if (tol && w.length > t.length && this.dist(w.slice(0, t.length), t) <= tol) best = Math.max(best, 4);   // digitando ainda, com erro
+      }
+      if (!best) return 0;                                              // todas as palavras precisam combinar
+      total += best;
+    }
+    return total / toks.length;
+  },
+
+  find(query) {
+    return PRODUCTS.map((p) => ({ p, s: this.score(p, query) })).filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s).map((x) => x.p);
+  },
+
+  // sugestão para completar o que a pessoa digitou (só quando é o começo exato do nome)
+  // devolve { text, product }: o texto completo que aparece em cinza e entra no campo ao aceitar
+  completion(query) {
+    const nq = this.norm(query);
+    if (!nq || /\s$/.test(query)) return null;
+    // 1) é o começo do nome inteiro ("gincy do" -> "Gincy Dollar")
+    const whole = PRODUCTS.find((p) => this.norm(p.name.slice(0, query.length)) === nq && p.name.length > query.length);
+    if (whole) return { text: whole.name, product: whole };
+    // 2) é o começo de uma palavra do nome ("dol" -> "dollar", "dom per" -> "dom Pérignon")
+    const m = query.match(/^(.*?)([^\s]+)$/), head = m ? m[1] : '', last = this.norm(m ? m[2] : query);
+    if (!last) return null;
+    for (const p of PRODUCTS) {
+      const w = p.name.split(' ').find((x) => this.norm(x).startsWith(last) && x.length > (m ? m[2].length : query.length));
+      if (w) return { text: head + w, product: p };
+    }
+    return null;
+  },
+
+  uid: 0,
+  /* monta o campo de busca com sugestões dentro de `host`; devolve { input } */
+  field(host, { value = '' } = {}) {
+    const id = ++this.uid, listId = `sf-list-${id}`, inId = `sf-in-${id}`;
+    host.innerHTML = `
+      <form class="sf" role="search" action="busca.html" method="get">
+        <label class="sr-only" for="${inId}">Pesquisar produtos</label>
+        <div class="sf-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+          <div class="sf-input">
+            <span class="sf-ghost" aria-hidden="true"></span>
+            <input id="${inId}" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+              role="combobox" aria-expanded="false" aria-controls="${listId}" aria-autocomplete="both" placeholder="Pesquisar peças">
+          </div>
+          <button type="submit" class="sf-go" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <ul class="sf-list" id="${listId}" role="listbox" aria-label="Sugestões" hidden></ul>
+        <p class="sr-only" role="status" aria-live="polite"></p>
+      </form>`;
+    const form = host.querySelector('form'), input = host.querySelector('input'), ghost = host.querySelector('.sf-ghost');
+    const list = host.querySelector('.sf-list'), live = host.querySelector('[role=status]');
+    let items = [], active = -1;
+
+    const setActive = (i) => {
+      active = i;
+      [...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+      if (i >= 0 && list.children[i] && list.children[i].id) input.setAttribute('aria-activedescendant', list.children[i].id);
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const draw = () => {
+      const q = input.value, comp = Search.completion(q);
+      ghost.innerHTML = comp ? `<span>${q.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>${comp.text.slice(q.length).replace(/&/g, '&amp;').replace(/</g, '&lt;')}` : '';
+      items = Search.norm(q) ? Search.find(q).slice(0, 4) : [];
+      if (!Search.norm(q)) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); live.textContent = ''; setActive(-1); return; }
+      list.innerHTML = items.length
+        ? items.map((p, k) => `
+          <li role="option" id="${listId}-${k}" aria-selected="false">
+            <a href="${Catalog.url(p)}" tabindex="-1"><img src="${p.images[0].thumb}" alt=""><span class="sf-name">${p.name}</span><span class="sf-price">${Fmt.brl(p.price)}</span></a>
+          </li>`).join('')
+        : `<li class="sf-none" role="option" aria-disabled="true" aria-selected="false">Nenhum produto encontrado para “${q.replace(/&/g, '&amp;').replace(/</g, '&lt;')}”.</li>`;
+      list.hidden = false; input.setAttribute('aria-expanded', 'true'); setActive(-1);
+      live.textContent = items.length ? `${items.length} ${items.length === 1 ? 'sugestão' : 'sugestões'}. Use as setas para escolher.` : 'Nenhum produto encontrado.';
+    };
+
+    input.value = value;
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', (e) => {
+      const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+      if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); setActive((active + 1) % items.length); }
+      else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); setActive((active - 1 + items.length) % items.length); }
+      else if ((e.key === 'ArrowRight' || e.key === 'Tab') && atEnd && Search.completion(input.value) && active < 0) {
+        e.preventDefault(); input.value = Search.completion(input.value).text; draw();            // aceita a sugestão
+      } else if (e.key === 'Enter' && active >= 0 && items[active]) { e.preventDefault(); location.href = Catalog.url(items[active]); }
+      else if (e.key === 'Escape' && !list.hidden) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); setActive(-1); e.stopPropagation(); }
+    });
+    form.addEventListener('submit', (e) => {
+      if (!Search.norm(input.value)) { e.preventDefault(); input.focus(); }                       // busca vazia não faz nada
+    });
+    return { input, form };
+  },
+};
+
 /* ---------------- Cabeçalho, menu lateral, avisos e redes ---------------- */
 const Shell = {
   mount() {
@@ -192,7 +325,10 @@ const Shell = {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
       </button>
       ${hero ? logo : `<a class="logo-link" href="index.html" aria-label="GINCY, ir para o início">${logo}</a>`}
-      <nav class="top-right" aria-label="Conta e compras">
+      <nav class="top-right" aria-label="Busca, conta e compras">
+        <button type="button" class="icon-btn" id="openSearch" aria-label="Pesquisar produtos" aria-controls="searchPanel" aria-expanded="false" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+        </button>
         <a class="icon-btn${/(entrar|conta).html$/.test(location.pathname) ? ' current' : ''}" href="conta.html" aria-label="Minha conta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
         </a>
@@ -208,6 +344,15 @@ const Shell = {
 
     document.body.insertAdjacentHTML('beforeend', `
       <div class="overlay" id="overlay"></div>
+      <div class="overlay search-overlay" id="searchOverlay"></div>
+      <div class="search-panel" id="searchPanel" role="dialog" aria-label="Pesquisar produtos" hidden>
+        <div class="search-inner">
+          <div id="searchHost"></div>
+          <button type="button" class="sp-close" id="closeSearch" aria-label="Fechar pesquisa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </div>
+      </div>
       <aside class="sidebar" id="sidebar" aria-label="Menu" inert>
         <button type="button" class="icon-btn close-btn" id="closeMenu" aria-label="Fechar menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
@@ -242,6 +387,22 @@ const Shell = {
     overlay.addEventListener('click', () => toggle(false));
     sidebar.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggle(false)));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sidebar.classList.contains('open')) toggle(false); });
+
+    // painel de pesquisa (bússola)
+    const sPanel = document.getElementById('searchPanel'), sOverlay = document.getElementById('searchOverlay');
+    const sOpener = document.getElementById('openSearch');
+    const sField = Search.field(document.getElementById('searchHost'));
+    const sToggle = (open) => {
+      sPanel.hidden = !open; sOverlay.classList.toggle('open', open);
+      document.body.classList.toggle('noscroll', open); sOpener.setAttribute('aria-expanded', String(open));
+      if (open) { sField.input.focus(); sField.input.select(); }
+      else if (sPanel.contains(document.activeElement) || document.activeElement === document.body) sOpener.focus();
+    };
+    sOpener.addEventListener('click', () => sToggle(sPanel.hidden));
+    document.getElementById('closeSearch').addEventListener('click', () => sToggle(false));
+    sOverlay.addEventListener('click', () => sToggle(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sPanel.hidden) sToggle(false); });
+    sPanel.addEventListener('click', (e) => { if (e.target.closest('.sf-list a')) sToggle(false); });
 
     // redes sociais: aparecem quando o rodapé (última linha da página) entra na tela
     const social = document.getElementById('social'), footer = document.querySelector('.footer');
