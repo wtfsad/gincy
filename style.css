@@ -683,3 +683,14 @@ dialog#guide { margin: auto; }
   .topbar.solid .logo-link { left: calc(50% - 58px); }
   .topbar.solid .logo { width: 68px; }
 }
+
+/* ---- Ajustes: bilhetinhos em faixa própria; recomendações com 1 a 3 peças ---- */
+.trust-strip { max-width: 1300px; margin: 48px auto 0; padding: 22px 4vw; border-top: 1px solid #e6e6e3; border-bottom: 1px solid #e6e6e3;
+  grid-template-columns: repeat(3, auto); justify-content: center; gap: 12px 56px; }
+.trust-strip li { white-space: nowrap; }
+.rec-grid[data-n="1"] { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
+.rec-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
+@media (max-width: 600px) {
+  .trust-strip { grid-template-columns: 1fr; justify-content: stretch; margin-top: 36px; padding: 18px 16px; gap: 14px; }
+  .rec-grid[data-n="1"], .rec-grid[data-n="2"] { max-width: none; }
+}

@@ -73,18 +73,20 @@ Shell.mount();
     Toast.show('Finalização da compra em breve.');
   });
 
-  /* "Talvez você goste": 3 peças, preferindo as que ainda não estão no carrinho */
-  let recKey = '';
+  /* "Talvez você goste": até 3 peças que NÃO estão no carrinho (se sobrarem menos, mostra menos;
+     se não sobrar nenhuma, a seção some). Peças com estoque vêm primeiro. */
+  let recKey = null;
   function renderRecs() {
     const inCart = new Set(Cart.get().map((l) => l.id));
-    // ordem: fora do carrinho e com estoque → fora do carrinho → já no carrinho
-    const rank = (p) => (inCart.has(p.id) ? 2 : Catalog.status(p) === 'soldout' ? 1 : 0);
-    const pool = PRODUCTS.slice().sort((a, b) => rank(a) - rank(b));
-    const picks = pool.slice(0, 3);
+    const rank = (p) => (Catalog.status(p) === 'soldout' ? 1 : 0);
+    const picks = PRODUCTS.filter((p) => !inCart.has(p.id)).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
     const key = picks.map((p) => p.id + Catalog.status(p)).join('|');
     if (key === recKey) return;                       // evita redesenhar à toa (favoritar não pisca)
     recKey = key;
-    document.getElementById('recGrid').innerHTML = picks.map(productCardHTML).join('');
+    document.getElementById('recs').hidden = picks.length === 0;
+    const grid = document.getElementById('recGrid');
+    grid.dataset.n = picks.length;
+    grid.innerHTML = picks.map(productCardHTML).join('');
   }
 
   Store.onChange(() => { render(); syncCheckout(); renderRecs(); });

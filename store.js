@@ -257,7 +257,7 @@ const Search = {
       <form class="sf" role="search" action="busca.html" method="get">
         <label class="sr-only" for="${inId}">Pesquisar produtos</label>
         <div class="sf-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
           <div class="sf-input">
             <span class="sf-ghost" aria-hidden="true"></span>
             <input id="${inId}" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
@@ -327,7 +327,7 @@ const Shell = {
       ${hero ? logo : `<a class="logo-link" href="index.html" aria-label="GINCY, ir para o início">${logo}</a>`}
       <nav class="top-right" aria-label="Busca, conta e compras">
         <button type="button" class="icon-btn" id="openSearch" aria-label="Pesquisar produtos" aria-controls="searchPanel" aria-expanded="false" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
         </button>
         <a class="icon-btn${/(entrar|conta).html$/.test(location.pathname) ? ' current' : ''}" href="conta.html" aria-label="Minha conta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
